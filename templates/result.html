@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.result_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="container">
+            <div class="header-left">
+                <h1 class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M2 12h20" />
+                    </svg>
+                    DigiClinics <span class="logo-sub">{{ t.logo_sub }}</span>
+                </h1>
+                <p class="tagline">{{ t.tagline_result }}</p>
+            </div>
+            <div class="header-right">
+                <nav class="header-nav">
+                    <a href="/dashboard?lang={{ lang }}" class="nav-link">{{ t.nav_dashboard }}</a>
+                </nav>
+                <div class="lang-toggle">
+                    {% for code in supported_langs %}
+                    <a href="?lang={{ code }}" class="lang-pill {{ 'lang-active' if code == lang }}">{{ translations[code].lang_name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="disclaimer-banner">
+            <div>
+                <strong>Medical Disclaimer:</strong> {{ t.disclaimer_result | safe }}
+            </div>
+        </div>
+
+        <!-- Risk Level Banner -->
+        <div class="risk-banner risk-{{ result.risk_level|lower }}">
+            <div class="risk-badge">{{ result.risk_level }} {{ t.risk_detected }}</div>
+            <div class="risk-score">{{ t.confidence_score }}: {{ result.final_score }}%</div>
+        </div>
+
+        <!-- Clinical Flags -->
+        {% if result.flags %}
+        <section class="result-section">
+            <h2 class="section-title">{{ t.section_flags }}</h2>
+            <div class="clinical-flags">
+                {% for flag in result.flags %}
+                <div class="flag-item">
+                    <span class="flag-icon">⚠️</span>
+                    <span class="flag-text">{{ t[flag] if t[flag] is defined else flag }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Patient Info -->
+        <section class="result-section">
+            <h2 class="section-title">{{ t.section_profile }}</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="info-label">{{ t.label_fullname }}</span>
+                    <span class="info-value">{{ result.patient_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{{ t.label_age }}</span>
+                    <span class="info-value">{{ result.patient_age }} {{ t.label_age_years }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{{ t.label_geo }}</span>
+                    <span class="info-value">{{ result.patient_location or t.na }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">{{ t.label_date }}</span>
+                    <span class="info-value">{{ result.screening_date }}</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Breakdown -->
+        <section class="result-section">
+            <h2 class="section-title">{{ t.section_analysis }}</h2>
+
+            <div class="analysis-cards">
+                <!-- ML Prediction Card -->
+                <div class="analysis-card">
+                    <h3>{{ t.card_ml_title }}</h3>
+                    <div
+                        class="prediction-result {{ 'parasitized' if result.ml_prediction == 'Parasitized' else 'uninfected' }}">
+                        {{ result.ml_prediction }}
+                    </div>
+                    <div class="score-bar-container">
+                        <div class="score-label">
+                            <span>{{ t.ml_confidence_label }}</span>
+                            <span class="score-value">{{ result.ml_confidence }}%</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: {{ result.ml_confidence }}%"
+                                data-score="{{ result.ml_confidence }}"></div>
+                        </div>
+                    </div>
+                    {% if result.gradcam_url %}
+                    <div class="gradcam-container">
+                        <p class="gradcam-label">{{ t.gradcam_label }}</p>
+                        <img src="{{ result.gradcam_url }}" alt="Grad-CAM heatmap" class="gradcam-image">
+                        <p class="gradcam-hint">{{ t.gradcam_hint }}</p>
+                    </div>
+                    {% endif %}
+                    <p class="card-note">{{ t.ml_weight_note }}</p>
+                </div>
+
+                <!-- Symptom Score Card -->
+                <div class="analysis-card">
+                    <h3>{{ t.card_symptom_title }}</h3>
+                    <div class="score-bar-container">
+                        <div class="score-label">
+                            <span>{{ t.symptom_risk_label }}</span>
+                            <span class="score-value">{{ result.symptom_score }}%</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: {{ result.symptom_score }}%"
+                                data-score="{{ result.symptom_score }}"></div>
+                        </div>
+                    </div>
+                    {% if result.has_triad %}
+                    <div class="triad-alert">
+                        <span>🚨</span> {{ t.triad_alert }}
+                    </div>
+                    {% endif %}
+                    {% if result.has_severe %}
+                    <div class="severe-alert">
+                        <span>⚠️</span> {{ t.severe_alert }}
+                    </div>
+                    {% endif %}
+                    {% if result.symptoms_checked %}
+                    <div class="symptoms-list">
+                        <p class="symptoms-heading">{{ t.symptoms_reported }}</p>
+                        <div class="symptom-tags">
+                            {% for symptom in result.symptoms_checked %}
+                            <span class="symptom-tag">{{ t['sym_' + symptom] if t['sym_' + symptom] is defined else symptom | replace('_', ' ') | title }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="card-note">{{ t.no_symptoms }}</p>
+                    {% endif %}
+                    <p class="card-note">{{ t.symptom_weight_note }}</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Assessment -->
+        <section class="result-section">
+            <h2 class="section-title">{{ t.section_final }}</h2>
+            <div class="final-assessment">
+                <div class="score-bar-container large">
+                    <div class="score-label">
+                        <span>{{ t.total_risk }}</span>
+                        <span class="score-value">{{ result.final_score }}%</span>
+                    </div>
+                    <div class="score-bar">
+                        <div class="score-fill risk-fill-{{ result.risk_level|lower }}"
+                            style="width: {{ result.final_score }}%"></div>
+                    </div>
+                    <div class="risk-scale">
+                        <span>{{ t.scale_0 }}</span>
+                        <span>{{ t.scale_30 }}</span>
+                        <span>{{ t.scale_60 }}</span>
+                        <span>{{ t.scale_100 }}</span>
+                    </div>
+                </div>
+
+                <div class="recommendation">
+                    {% if result.risk_level == 'High' %}
+                    <p><strong>{{ t.rec_label }}</strong> {{ t.rec_high }}
+                        {% if result.has_severe %} {{ t.rec_high_severe }}{% endif %}</p>
+                    {% elif result.risk_level == 'Medium' %}
+                    <p><strong>{{ t.rec_label }}</strong> {{ t.rec_medium }}
+                        {% if result.has_triad %} {{ t.rec_medium_triad }}{% endif %}</p>
+                    {% else %}
+                    <p><strong>{{ t.rec_label }}</strong> {{ t.rec_low }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <a href="/?lang={{ lang }}" class="btn-primary">{{ t.btn_new }}</a>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>{{ t.footer | safe }}</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(() => {
+                document.querySelectorAll('.score-fill').forEach(bar => {
+                    const score = bar.parentElement.previousElementSibling.querySelector('.score-value').innerText;
+                    bar.style.width = score;
+                });
+            }, 100);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+env/
+
+# ML artifacts
+models/*.keras
+models/*.h5
+dataset/
+cell_images/
+
+# Uploads
+uploads/*
+!uploads/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Grad-CAM generated images
+static/gradcam/
+
+# Database
+*.db
+
+# Logs
+*.log
+
+# Environment
+.env

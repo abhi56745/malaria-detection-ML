@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.dashboard_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="container">
+            <div class="header-left">
+                <h1 class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M2 12h20" />
+                    </svg>
+                    DigiClinics <span class="logo-sub">{{ t.logo_sub }}</span>
+                </h1>
+                <p class="tagline">{{ t.dashboard_heading }}</p>
+            </div>
+            <div class="header-right">
+                <nav class="header-nav">
+                    <a href="/?lang={{ lang }}" class="nav-link">{{ t.btn_new }}</a>
+                </nav>
+                <div class="lang-toggle">
+                    {% for code in supported_langs %}
+                    <a href="?lang={{ code }}{% if pagination.page != 1 %}&page={{ pagination.page }}{% endif %}" class="lang-pill {{ 'lang-active' if code == lang }}">{{ translations[code].lang_name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="result-section">
+            <h2 class="section-title">{{ t.dashboard_heading }}</h2>
+            <p class="section-desc">{{ t.dashboard_desc }}</p>
+
+            {% if screenings %}
+            <div class="dashboard-table-wrapper">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>{{ t.th_id }}</th>
+                            <th>{{ t.th_date }}</th>
+                            <th>{{ t.th_name }}</th>
+                            <th>{{ t.th_age }}</th>
+                            <th>{{ t.th_ml }}</th>
+                            <th>{{ t.th_risk }}</th>
+                            <th>{{ t.th_score }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in screenings %}
+                        <tr>
+                            <td>{{ s.id }}</td>
+                            <td>{{ s.screening_date }}</td>
+                            <td>{{ s.patient_name }}</td>
+                            <td>{{ s.patient_age }}</td>
+                            <td>
+                                <span class="ml-pill {{ 'parasitized' if s.ml_prediction == 'Parasitized' else 'uninfected' }}">
+                                    {{ s.ml_prediction }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="risk-pill risk-pill-{{ s.risk_level|lower }}">{{ s.risk_level }}</span>
+                            </td>
+                            <td>{{ s.final_score }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if pagination.pages > 1 %}
+            <div class="pagination">
+                {% if pagination.has_prev %}
+                <a href="?page={{ pagination.prev_num }}&lang={{ lang }}" class="page-link">{{ t.prev_page }}</a>
+                {% endif %}
+                <span class="page-info">{{ pagination.page }} / {{ pagination.pages }}</span>
+                {% if pagination.has_next %}
+                <a href="?page={{ pagination.next_num }}&lang={{ lang }}" class="page-link">{{ t.next_page }}</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% else %}
+            <p class="empty-state">{{ t.no_records }}</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>{{ t.footer | safe }}</p>
+        </div>
+    </footer>
+</body>
+
+</html>

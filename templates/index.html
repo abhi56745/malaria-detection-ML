@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t.app_title }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="container">
+            <div class="header-left">
+                <h1 class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2v20M2 12h20"/>
+                    </svg>
+                    DigiClinics <span class="logo-sub">{{ t.logo_sub }}</span>
+                </h1>
+                <p class="tagline">{{ t.tagline }}</p>
+            </div>
+            <div class="header-right">
+                <nav class="header-nav">
+                    <a href="/dashboard?lang={{ lang }}" class="nav-link">{{ t.nav_dashboard }}</a>
+                </nav>
+                <div class="lang-toggle">
+                    {% for code in supported_langs %}
+                    <a href="?lang={{ code }}" class="lang-pill {{ 'lang-active' if code == lang }}">{{ translations[code].lang_name }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="disclaimer-banner">
+            <div>
+                <strong>Medical Disclaimer:</strong> {{ t.disclaimer | safe }}
+            </div>
+        </div>
+
+        <form id="screening-form" enctype="multipart/form-data">
+            <!-- Section 1: Patient Information -->
+            <section class="form-section">
+                <h2 class="section-title">{{ t.section_patient }}</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="patient_name">{{ t.label_name }} <span class="required">*</span></label>
+                        <input type="text" id="patient_name" name="patient_name" required
+                               placeholder="{{ t.placeholder_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="patient_age">{{ t.label_age }} <span class="required">*</span></label>
+                        <input type="number" id="patient_age" name="patient_age" required
+                               min="0" max="150" placeholder="{{ t.placeholder_age }}">
+                    </div>
+                    <div class="form-group">
+                        <label for="patient_location">{{ t.label_location }}</label>
+                        <input type="text" id="patient_location" name="patient_location"
+                               placeholder="{{ t.placeholder_location }}">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Symptom Checker -->
+            <section class="form-section">
+                <h2 class="section-title">{{ t.section_symptoms }}</h2>
+                <p class="section-desc">{{ t.symptoms_desc }}</p>
+
+                <div class="symptom-grid">
+                    <div>
+                        <h3 class="symptom-category">{{ t.cat_primary }}</h3>
+                        <div class="symptom-group-wrapper">
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="fever">
+                                <span class="symptom-pill">{{ t.sym_fever }} <span class="symptom-weight high">{{ t.weight_high }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="chills">
+                                <span class="symptom-pill">{{ t.sym_chills }} <span class="symptom-weight high">{{ t.weight_high }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="sweating">
+                                <span class="symptom-pill">{{ t.sym_sweating }} <span class="symptom-weight high">{{ t.weight_high }}</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="symptom-category">{{ t.cat_secondary }}</h3>
+                        <div class="symptom-group-wrapper">
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="headache">
+                                <span class="symptom-pill">{{ t.sym_headache }} <span class="symptom-weight medium">{{ t.weight_med }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="nausea">
+                                <span class="symptom-pill">{{ t.sym_nausea }} <span class="symptom-weight medium">{{ t.weight_med }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="fatigue">
+                                <span class="symptom-pill">{{ t.sym_fatigue }} <span class="symptom-weight low">{{ t.weight_low }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="muscle_aches">
+                                <span class="symptom-pill">{{ t.sym_muscle_aches }} <span class="symptom-weight medium">{{ t.weight_med }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="joint_pain">
+                                <span class="symptom-pill">{{ t.sym_joint_pain }} <span class="symptom-weight low">{{ t.weight_low }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="diarrhea">
+                                <span class="symptom-pill">{{ t.sym_diarrhea }} <span class="symptom-weight low">{{ t.weight_low }}</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="symptom-category">{{ t.cat_severe }}</h3>
+                        <div class="symptom-group-wrapper">
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="jaundice">
+                                <span class="symptom-pill">{{ t.sym_jaundice }} <span class="symptom-weight high">{{ t.weight_high }}</span></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="symptom-category">{{ t.cat_risk }}</h3>
+                        <div class="symptom-group-wrapper">
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="travel">
+                                <span class="symptom-pill">{{ t.sym_travel }} <span class="symptom-weight high">{{ t.weight_high }}</span></span>
+                            </label>
+                            <label class="symptom-item">
+                                <input type="checkbox" name="symptoms" value="previous_malaria">
+                                <span class="symptom-pill">{{ t.sym_previous_malaria }} <span class="symptom-weight medium">{{ t.weight_med }}</span></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Image Upload -->
+            <section class="form-section">
+                <h2 class="section-title">{{ t.section_image }}</h2>
+                <p class="section-desc">{{ t.image_desc }}</p>
+
+                <div class="upload-zone" id="upload-zone">
+                    <input type="file" id="image-input" name="image" accept=".png,.jpg,.jpeg" hidden>
+                    <div class="upload-placeholder" id="upload-placeholder">
+                        <div class="upload-icon">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <p class="upload-text">{{ t.upload_text | safe }}</p>
+                        <p class="upload-hint">{{ t.upload_hint }}</p>
+                    </div>
+                    <div class="upload-preview" id="upload-preview" hidden>
+                        <img id="preview-image" alt="Preview">
+                        <button type="button" class="btn-remove" id="remove-image">{{ t.btn_remove }}</button>
+                    </div>
+                </div>
+                <p class="upload-error" id="upload-error"></p>
+                <div class="upload-warnings" id="upload-warnings"></div>
+            </section>
+
+            <!-- Submit -->
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="submit-btn">
+                    <span class="btn-text">{{ t.btn_submit }}</span>
+                    <span class="btn-loading" hidden>
+                        <span class="spinner"></span> {{ t.btn_loading }}
+                    </span>
+                </button>
+            </div>
+
+            <!-- Progress Stepper (shown during analysis) -->
+            <div class="progress-stepper" id="progress-stepper" hidden>
+                <div class="stepper-step step-pending" id="step-upload">
+                    <div class="step-indicator"><span class="step-number">1</span><span class="step-check">&#10003;</span></div>
+                    <span class="step-label">{{ t.step_upload }}</span>
+                </div>
+                <div class="stepper-connector"></div>
+                <div class="stepper-step step-pending" id="step-preprocess">
+                    <div class="step-indicator"><span class="step-number">2</span><span class="step-check">&#10003;</span></div>
+                    <span class="step-label">{{ t.step_preprocess }}</span>
+                </div>
+                <div class="stepper-connector"></div>
+                <div class="stepper-step step-pending" id="step-ai">
+                    <div class="step-indicator"><span class="step-number">3</span><span class="step-check">&#10003;</span></div>
+                    <span class="step-label">{{ t.step_ai }}</span>
+                </div>
+                <div class="stepper-connector"></div>
+                <div class="stepper-step step-pending" id="step-risk">
+                    <div class="step-indicator"><span class="step-number">4</span><span class="step-check">&#10003;</span></div>
+                    <span class="step-label">{{ t.step_risk }}</span>
+                </div>
+            </div>
+
+            <p class="form-error" id="form-error"></p>
+        </form>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container">
+            <p>{{ t.footer | safe }}</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
