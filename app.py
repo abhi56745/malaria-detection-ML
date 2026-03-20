@@ -29,6 +29,7 @@ with app.app_context():
     db.create_all()
 
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+os.makedirs(app.config["GRADCAM_FOLDER"], exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # Translation loading
@@ -107,6 +108,9 @@ def load_model():
         except Exception:
             logger.warning("Could not read threshold file, using default 0.5")
 
+
+# Load model at module level so gunicorn picks it up (not just __main__)
+load_model()
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -422,4 +426,6 @@ def internal_error(e):
 # ---------------------------------------------------------------------------
 if __name__ == "__main__":
     load_model()
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_ENV") == "development"
+    app.run(debug=debug, host="0.0.0.0", port=port)

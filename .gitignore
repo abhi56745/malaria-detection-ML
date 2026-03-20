@@ -24,8 +24,9 @@ uploads/*
 .DS_Store
 Thumbs.db
 
-# Grad-CAM generated images
-static/gradcam/
+# Grad-CAM generated images (keep folder, ignore contents)
+static/gradcam/*
+!static/gradcam/.gitkeep
 
 # Database
 *.db

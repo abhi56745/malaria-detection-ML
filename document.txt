@@ -1,0 +1,24 @@
+Malaria Screening Web App - Installation Instructions
+
+Follow these steps to set up and run the malaria screening web application on your Windows machine:
+
+1. Open your terminal or command prompt and navigate to the project directory:
+   cd d:\Digiclinics\malaria
+
+2. Create a virtual environment to isolate the project dependencies:
+   python -m venv venv
+
+3. Activate the virtual environment:
+   venv\Scripts\activate
+
+4. Install the required dependencies:
+   pip install -r requirements.txt
+
+5. (Optional but recommended on first run) Train the machine learning model. This will download the dataset and train the classifier:
+   python model_train.py
+
+6. Run the Flask application:
+   python app.py
+
+7. Open your web browser and navigate to the local server address shown in the terminal, usually:
+   http://127.0.0.1:5000
